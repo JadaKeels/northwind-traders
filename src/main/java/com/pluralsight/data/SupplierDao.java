@@ -2,6 +2,9 @@ package com.pluralsight.data;
 
 import com.pluralsight.models.Supplier;
 import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 
 public class SupplierDao
 {
@@ -9,5 +12,44 @@ public class SupplierDao
     public SupplierDao(DataSource dataSource)
     {
         this.dataSource = dataSource;
+    }
+    public Supplier getById(int supplierId)
+    {
+        String sql =
+                """
+                SELECT SupplierID,
+                       CompanyName,
+                       ContactName,
+                       Country
+                FROM Suppliers
+                WHERE SupplierID = ?
+                """;
+        try
+                (
+                        Connection connection = dataSource.getConnection();
+                        PreparedStatement statement =
+                                connection.prepareStatement(sql);
+                )
+        {
+            statement.setInt(1, supplierId);
+            try (ResultSet results = statement.executeQuery())
+            {
+                if(results.next())
+                {
+                    return new Supplier(
+                            results.getInt("SupplierID"),
+                            results.getString("CompanyName"),
+                            results.getString("ContactName"),
+                            results.getString("Country")
+                    );
+                }
+            }
+        }
+
+        catch(Exception e)
+        {
+            e.printStackTrace();
+        }
+        return null;
     }
 }
